@@ -1,0 +1,455 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f5f5;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    user-select: none;
+}
+
+.header h1 {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.container {
+    display: flex;
+    height: calc(100vh - 70px);
+    background-color: #f0f0f0;
+    position: relative;
+}
+
+.panel {
+    background: white;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 250px;
+    border-radius: 8px;
+    margin: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.left-panel {
+    width: 30%;
+    flex-shrink: 0;
+}
+
+.middle-panel {
+    width: 35%;
+    flex-shrink: 0;
+}
+
+.right-panel {
+    flex: 1;
+    min-width: 250px;
+}
+
+/* Resize Handle Styles */
+.resize-handle {
+    width: 12px;
+    background: transparent;
+    cursor: col-resize;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    z-index: 10;
+}
+
+.resize-handle-line {
+    width: 4px;
+    height: 60px;
+    background: #ccc;
+    border-radius: 2px;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.resize-handle-line::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 2px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 1px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.resize-handle:hover .resize-handle-line {
+    background: #667eea;
+    width: 6px;
+    height: 80px;
+}
+
+.resize-handle:hover .resize-handle-line::before {
+    opacity: 1;
+}
+
+.resize-handle:active .resize-handle-line {
+    background: #5a6fd8;
+    width: 8px;
+}
+
+/* Resizing state */
+.container.resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+
+.container.resizing .panel {
+    pointer-events: none;
+}
+
+.container.resizing .resize-handle .resize-handle-line {
+    background: #5a6fd8 !important;
+    width: 8px !important;
+}
+
+.panel-header {
+    background: #f8f9fa;
+    padding: 15px 20px;
+    border-bottom: 1px solid #e9ecef;
+    font-weight: 600;
+    color: #495057;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+}
+
+.panel-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.panel-content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    user-select: text;
+}
+
+.input-textarea {
+    width: 100%;
+    height: 100%;
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    resize: none;
+    outline: none;
+    background-color: #fafafa;
+    transition: border-color 0.3s;
+    user-select: text;
+}
+
+.input-textarea:focus {
+    border-color: #667eea;
+    background-color: white;
+}
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s;
+    user-select: none;
+}
+
+.btn-primary {
+    background: #667eea;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #5a6fd8;
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+}
+
+.frame-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.frame-item {
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: white;
+    user-select: none;
+    position: relative;
+}
+
+.frame-item:hover {
+    border-color: #667eea;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+    transform: translateY(-1px);
+}
+
+.frame-item.selected {
+    border-color: #667eea;
+    background: #f8f9ff;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+}
+
+.frame-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.frame-time {
+    font-size: 12px;
+    color: #6c757d;
+    font-family: 'Courier New', monospace;
+}
+
+.frame-type {
+    background: #e9ecef;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    color: #495057;
+}
+
+.frame-data {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: #212529;
+    word-break: break-all;
+    background: #f8f9fa;
+    padding: 8px;
+    border-radius: 4px;
+    margin-top: 8px;
+    user-select: text;
+}
+
+.frame-source {
+    font-size: 11px;
+    color: #6c757d;
+    margin-top: 4px;
+}
+
+.detail-section {
+    margin-bottom: 25px;
+}
+
+.detail-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.detail-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.info-item {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 6px;
+    border-left: 4px solid #667eea;
+}
+
+.info-label {
+    font-size: 12px;
+    color: #6c757d;
+    margin-bottom: 4px;
+}
+
+.info-value {
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    color: #212529;
+    font-weight: 500;
+    user-select: text;
+}
+
+.hex-display {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    padding: 15px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    word-break: break-all;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    user-select: text;
+}
+
+.fields-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.fields-table th,
+.fields-table td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.fields-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #495057;
+    font-size: 12px;
+    text-transform: uppercase;
+    user-select: none;
+}
+
+.fields-table td {
+    font-size: 13px;
+    user-select: text;
+}
+
+.field-name {
+    font-weight: 500;
+    color: #495057;
+}
+
+.field-value {
+    font-family: 'Courier New', monospace;
+    color: #212529;
+}
+
+.field-type {
+    color: #6c757d;
+    font-size: 11px;
+}
+
+.badge {
+    background: #667eea;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.copy-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+}
+
+.copy-btn:hover {
+    background: #218838;
+}
+
+.no-selection {
+    text-align: center;
+    color: #6c757d;
+    font-style: italic;
+    margin-top: 50px;
+    user-select: none;
+}
+
+.stats {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.stat-item {
+    background: #f8f9fa;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #495057;
+}
+
+.stat-value {
+    font-weight: 600;
+    color: #667eea;
+}
+
+/* Responsive design */
+@media (max-width: 1200px) {
+    .detail-info {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+    
+    .resize-handle {
+        width: 100%;
+        height: 12px;
+        cursor: row-resize;
+    }
+    
+    .resize-handle-line {
+        width: 60px;
+        height: 4px;
+    }
+    
+    .resize-handle:hover .resize-handle-line {
+        width: 80px;
+        height: 6px;
+    }
+    
+    .panel {
+        min-height: 200px;
+        width: 100% !important;
+    }
+    
+    .left-panel, .middle-panel {
+        height: 33.33%;
+    }
+}

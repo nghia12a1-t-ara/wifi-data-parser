@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Embedded Data Parser Tool</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 70px);
+            gap: 1px;
+            background-color: #ddd;
+            position: relative;
+        }
+
+        .panel {
+            background: white;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .left-panel {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .middle-panel {
+            flex: 1;
+            min-width: 350px;
+        }
+
+        .right-panel {
+            flex: 1.2;
+            min-width: 400px;
+        }
+
+        .resize-handle {
+            width: 5px;
+            background-color: #ccc;
+            cursor: ew-resize;
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .resize-grip {
+            width: 100%;
+            height: 5px;
+            background-color: #999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #667eea;
+        }
+
+        .resize-handle[data-direction="horizontal"] {
+            left: 100%;
+        }
+
+        .panel-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 600;
+            color: #495057;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .input-textarea {
+            width: 100%;
+            height: 100%;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            resize: none;
+            outline: none;
+            background-color: #fafafa;
+            transition: border-color 0.3s;
+        }
+
+        .input-textarea:focus {
+            border-color: #667eea;
+            background-color: white;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .frame-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .frame-item {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .frame-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .frame-item.selected {
+            border-color: #667eea;
+            background: #f8f9ff;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .frame-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .frame-time {
+            font-size: 12px;
+            color: #6c757d;
+            font-family: 'Courier New', monospace;
+        }
+
+        .frame-type {
+            background: #e9ecef;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #495057;
+        }
+
+        .frame-data {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #212529;
+            word-break: break-all;
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+
+        .frame-source {
+            font-size: 11px;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+
+        .detail-section {
+            margin-bottom: 25px;
+        }
+
+        .detail-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .detail-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #212529;
+            font-weight: 500;
+        }
+
+        .hex-display {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            word-break: break-all;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .fields-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .fields-table th,
+        .fields-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .fields-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .fields-table td {
+            font-size: 13px;
+        }
+
+        .field-name {
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .field-value {
+            font-family: 'Courier New', monospace;
+            color: #212529;
+        }
+
+        .field-type {
+            color: #6c757d;
+            font-size: 11px;
+        }
+
+        .badge {
+            background: #667eea;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .copy-btn {
+            padding: 4px 8px;
+            font-size: 11px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        .no-selection {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            margin-top: 50px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #495057;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .panel-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-input {
+            padding: 6px 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            font-size: 12px;
+            width: 150px;
+            font-family: 'Courier New', monospace;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .filter-input:focus {
+            border-color: #667eea;
+        }
+
+        .btn-small {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .filter-status {
+            font-size: 11px;
+            color: #6c757d;
+            margin-left: 8px;
+        }
+
+        .frame-item.filtered-out {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔧 Embedded Data Parser Tool</h1>
+    </div>
+
+    <div class="container" id="container">
+        <!-- Left Panel - Input -->
+        <div class="panel left-panel" id="leftPanel">
+            <div class="panel-header">
+                <span>📝 Raw Data Input</span>
+                <button class="btn btn-secondary" onclick="clearInput()">Clear</button>
+            </div>
+            <div class="panel-content">
+                <textarea 
+                    class="input-textarea" 
+                    id="rawInput" 
+                    placeholder="Paste your raw log data here...&#10;&#10;Example:&#10;08:02:10	clip/message/devices	device_packet	0x0A	0x014D	AAFF200A00170000090001014D00050103010203895DBB&#10;08:02:10	lime/devices	packet	0xC4		AA14F0C4021908060802..."
+                    oninput="parseData()"
+                ></textarea>
+            </div>
+        </div>
+
+        <!-- Resize Handle 1 -->
+        <div class="resize-handle" id="resizeHandle1">
+            <div class="resize-grip">⋮⋮⋮</div>
+        </div>
+
+        <!-- Middle Panel - Frame List -->
+        <div class="panel middle-panel" id="middlePanel">
+            <div class="panel-header">
+                <span>📋 Extracted Frames</span>
+                <div class="panel-controls">
+                    <input type="text" id="packetIdFilter" class="filter-input" placeholder="Filter by Packet ID (e.g., 0x0A, C4)" oninput="applyFilter()">
+                    <button class="btn btn-small" onclick="clearFilter()">Clear</button>
+                    <span class="badge" id="frameCount">0 frames</span>
+                </div>
+            </div>
+            <div class="panel-content">
+                <div class="stats" id="stats" style="display: none;">
+                    <div class="stat-item">
+                        Total: <span class="stat-value" id="totalFrames">0</span>
+                    </div>
+                    <div class="stat-item">
+                        Visible: <span class="stat-value" id="visibleFrames">0</span>
+                    </div>
+                    <div class="stat-item">
+                        Selected: <span class="stat-value" id="selectedFrame">None</span>
+                    </div>
+                </div>
+                <div class="frame-list" id="frameList">
+                    <div class="no-selection">No frames detected. Paste your data in the left panel.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resize Handle 2 -->
+        <div class="resize-handle" id="resizeHandle2">
+            <div class="resize-grip">⋮⋮⋮</div>
+        </div>
+
+        <!-- Right Panel - Detailed Analysis -->
+        <div class="panel right-panel" id="rightPanel">
+            <div class="panel-header">
+                <span>🔍 Frame Analysis</span>
+                <div class="panel-controls">
+                    <button class="btn btn-primary" id="copyFrameBtn" onclick="copySelectedFrame()" style="display: none;">Copy Frame</button>
+                    <button class="btn btn-secondary" onclick="resetPanelSizes()">Reset Layout</button>
+                </div>
+            </div>
+            <div class="panel-content" id="detailContent">
+                <div class="no-selection">Select a frame from the middle panel to view detailed analysis.</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let parsedFrames = [];
+        let selectedFrameIndex = -1;
+        let currentFilter = '';
+
+        // Frame structure definitions (can be customized based on your Excel file)
+        const frameStructures = {
+            'default': [
+                { name: 'Header', offset: 0, length: 2, type: 'HEX', description: 'Frame header (AA)' },
+                { name: 'Length', offset: 2, length: 1, type: 'UINT8', description: 'Payload length' },
+                { name: 'Command', offset: 3, length: 1, type: 'HEX', description: 'Command type' },
+                { name: 'Device ID', offset: 4, length: 2, type: 'UINT16', description: 'Device identifier' },
+                { name: 'Payload', offset: 6, length: -1, type: 'HEX', description: 'Data payload' },
+                { name: 'Checksum', offset: -2, length: 2, type: 'HEX', description: 'Frame checksum (BB)' }
+            ]
+        };
+
+        function parseData() {
+            const input = document.getElementById('rawInput').value;
+            const lines = input.split('\n').filter(line => line.trim());
+            
+            parsedFrames = [];
+            
+            lines.forEach((line, index) => {
+                // Extract hex frames (pattern: AA...BB)
+                const hexMatches = line.match(/AA[0-9A-Fa-f]*BB/g);
+                if (hexMatches) {
+                    hexMatches.forEach(hex => {
+                        // Extract timestamp, source, and type from the line
+                        const parts = line.split('\t');
+                        const timestamp = parts[0] || 'Unknown';
+                        const source = parts[1] || 'Unknown';
+                        const type = parts[2] || 'Unknown';
+                        const deviceId = parts[3] || '';
+                        
+                        parsedFrames.push({
+                            timestamp,
+                            source,
+                            type,
+                            deviceId,
+                            hexData: hex,
+                            lineNumber: index + 1
+                        });
+                    });
+                }
+            });
+            
+            updateFrameList();
+            updateStats();
+        }
+
+        function updateFrameList() {
+            const frameList = document.getElementById('frameList');
+            const frameCount = document.getElementById('frameCount');
+            
+            let filteredFrames = parsedFrames;
+
+            if (currentFilter) {
+                filteredFrames = parsedFrames.filter(frame => frame.hexData.includes(currentFilter.toUpperCase()));
+            }
+            
+            frameCount.textContent = `${filteredFrames.length} frames`;
+            
+            if (filteredFrames.length === 0) {
+                frameList.innerHTML = '<div class="no-selection">No frames detected. Paste your data in the left panel.</div>';
+                return;
+            }
+            
+            frameList.innerHTML = filteredFrames.map((frame, index) => `
+                <div class="frame-item ${currentFilter && !frame.hexData.includes(currentFilter.toUpperCase()) ? 'filtered-out' : ''}" onclick="selectFrame(${parsedFrames.indexOf(frame)})">
+                    <div class="frame-header">
+                        <span class="frame-time">${frame.timestamp}</span>
+                        <span class="frame-type">${frame.type}</span>
+                    </div>
+                    <div class="frame-source">${frame.source} ${frame.deviceId}</div>
+                    <div class="frame-data">${frame.hexData}</div>
+                    <button class="copy-btn" onclick="event.stopPropagation(); copyFrame('${frame.hexData}')">Copy</button>
+                </div>
+            `).join('');
+        }
+
+        function selectFrame(index) {
+            selectedFrameIndex = index;
+            
+            // Update selection visual
+            document.querySelectorAll('.frame-item').forEach((item, i) => {
+                item.classList.toggle('selected', parsedFrames.indexOf(parsedFrames[i]) === index);
+            });
+            
+            showFrameDetails(parsedFrames[index]);
+            updateStats();
+        }
+
+        function showFrameDetails(frame) {
+            const detailContent = document.getElementById('detailContent');
+            const copyBtn = document.getElementById('copyFrameBtn');
+            
+            copyBtn.style.display = 'block';
+            
+            const hexBytes = frame.hexData.match(/.{2}/g) || [];
+            const frameLength = hexBytes.length;
+            
+            // Parse fields based on structure
+            const fields = parseFrameFields(frame.hexData);
+            
+            detailContent.innerHTML = `
+                <div class="detail-section">
+                    <div class="detail-title">📊 Frame Information</div>
+                    <div class="detail-info">
+                        <div class="info-item">
+                            <div class="info-label">Timestamp</div>
+                            <div class="info-value">${frame.timestamp}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Source</div>
+                            <div class="info-value">${frame.source}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Type</div>
+                            <div class="info-value">${frame.type}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Length</div>
+                            <div class="info-value">${frameLength} bytes</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <div class="detail-title">🔢 Raw Hex Data</div>
+                    <div class="hex-display">${formatHexData(frame.hexData)}</div>
+                </div>
+                
+                <div class="detail-section">
+                    <div class="detail-title">🔍 Parsed Fields</div>
+                    <table class="fields-table">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Offset</th>
+                                <th>Length</th>
+                                <th>Type</th>
+                                <th>Value</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${fields.map(field => `
+                                <tr>
+                                    <td class="field-name">${field.name}</td>
+                                    <td>${field.offset}</td>
+                                    <td>${field.length}</td>
+                                    <td class="field-type">${field.type}</td>
+                                    <td class="field-value">${field.value}</td>
+                                    <td>${field.description}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function parseFrameFields(hexData) {
+            const structure = frameStructures['default'];
+            const hexBytes = hexData.match(/.{2}/g) || [];
+            const fields = [];
+            
+            structure.forEach(fieldDef => {
+                let offset = fieldDef.offset;
+                let length = fieldDef.length;
+                
+                // Handle negative offsets (from end)
+                if (offset < 0) {
+                    offset = hexBytes.length + offset;
+                }
+                
+                // Handle variable length (-1 means to end minus checksum)
+                if (length === -1) {
+                    length = hexBytes.length - offset - 2; // -2 for checksum
+                }
+                
+                // Extract bytes
+                const fieldBytes = hexBytes.slice(offset, offset + length);
+                let value = '';
+                
+                switch (fieldDef.type) {
+                    case 'UINT8':
+                        value = fieldBytes.length > 0 ? parseInt(fieldBytes[0], 16).toString() : '0';
+                        break;
+                    case 'UINT16':
+                        if (fieldBytes.length >= 2) {
+                            // Little endian
+                            value = (parseInt(fieldBytes[1], 16) << 8 | parseInt(fieldBytes[0], 16)).toString();
+                        } else {
+                            value = '0';
+                        }
+                        break;
+                    case 'UINT32':
+                        if (fieldBytes.length >= 4) {
+                            // Little endian
+                            value = (parseInt(fieldBytes[3], 16) << 24 | 
+                                   parseInt(fieldBytes[2], 16) << 16 | 
+                                   parseInt(fieldBytes[1], 16) << 8 | 
+                                   parseInt(fieldBytes[0], 16)).toString();
+                        } else {
+                            value = '0';
+                        }
+                        break;
+                    case 'HEX':
+                    default:
+                        value = fieldBytes.join('').toUpperCase();
+                        break;
+                }
+                
+                fields.push({
+                    name: fieldDef.name,
+                    offset: offset,
+                    length: length,
+                    type: fieldDef.type,
+                    value: value,
+                    description: fieldDef.description
+                });
+            });
+            
+            return fields;
+        }
+
+        function formatHexData(hexData) {
+            return hexData.match(/.{2}/g).join(' ').toUpperCase();
+        }
+
+        function updateStats() {
+            const stats = document.getElementById('stats');
+            const totalFrames = document.getElementById('totalFrames');
+            const visibleFrames = document.getElementById('visibleFrames');
+            const selectedFrame = document.getElementById('selectedFrame');
+            
+            let filteredFrames = parsedFrames;
+
+            if (currentFilter) {
+                filteredFrames = parsedFrames.filter(frame => frame.hexData.includes(currentFilter.toUpperCase()));
+            }
+
+            if (parsedFrames.length > 0) {
+                stats.style.display = 'flex';
+                totalFrames.textContent = parsedFrames.length;
+                visibleFrames.textContent = filteredFrames.length;
+                selectedFrame.textContent = selectedFrameIndex >= 0 ? `#${selectedFrameIndex + 1}` : 'None';
+            } else {
+                stats.style.display = 'none';
+            }
+        }
+
+        function clearInput() {
+            document.getElementById('rawInput').value = '';
+            parsedFrames = [];
+            selectedFrameIndex = -1;
+            updateFrameList();
+            updateStats();
+            document.getElementById('detailContent').innerHTML = '<div class="no-selection">Select a frame from the middle panel to view detailed analysis.</div>';
+            document.getElementById('copyFrameBtn').style.display = 'none';
+        }
+
+        function copyFrame(hexData) {
+            navigator.clipboard.writeText(hexData).then(() => {
+                // Visual feedback
+                event.target.textContent = 'Copied!';
+                setTimeout(() => {
+                    event.target.textContent = 'Copy';
+                }, 1000);
+            });
+        }
+
+        function copySelectedFrame() {
+            if (selectedFrameIndex >= 0) {
+                const frame = parsedFrames[selectedFrameIndex];
+                navigator.clipboard.writeText(frame.hexData).then(() => {
+                    const btn = document.getElementById('copyFrameBtn');
+                    btn.textContent = 'Copied!';
+                    setTimeout(() => {
+                        btn.textContent = 'Copy Frame';
+                    }, 1000);
+                });
+            }
+        }
+
+        function resetPanelSizes() {
+            const leftPanel = document.getElementById('leftPanel');
+            const middlePanel = document.getElementById('middlePanel');
+            const rightPanel = document.getElementById('rightPanel');
+            
+            leftPanel.style.flex = '1';
+            middlePanel.style.flex = '1';
+            rightPanel.style.flex = '1.2';
+        }
+
+        function applyFilter() {
+            currentFilter = document.getElementById('packetIdFilter').value;
+            updateFrameList();
+            updateStats();
+        }
+
+        function clearFilter() {
+            document.getElementById('packetIdFilter').value = '';
+            currentFilter = '';
+            updateFrameList();
+            updateStats();
+        }
+
+        // Sample data for testing
+        function loadSampleData() {
+            const sampleData = `08:02:10	clip/message/devices	device_packet	0x0A	0x014D	AAFF200A00170000090001014D00050103010203895DBB
+08:02:10	lime/devices	packet	0xC4		AA14F0C40219080608020A0300003C01FFFFB8BB
+08:02:10	lime/devices	packet	0x24		AA09F024120114BBBB
+08:02:10	clip/message/devices	device_packet	0xC3		AA0720C302C3BB
+08:02:09	lime/devices	ack	0x00		AA08F0007F0470BB
+08:02:09	clip/message/devices	device_packet	0x7F		AA07207F0401BB`;
+            
+            document.getElementById('rawInput').value = sampleData;
+            parseData();
+        }
+
+        // Load sample data on page load for demonstration
+        window.onload = function() {
+            // Uncomment the line below to load sample data automatically
+            // loadSampleData();
+        };
+    </script>
+</body>
+</html>
